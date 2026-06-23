@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>market-data-feed — explained / 詳解</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2a3240;
+    --txt:#d6deeb; --muted:#8b97a8; --accent:#4ea1ff; --green:#3fb950;
+    --red:#f85149; --amber:#d29922; --purple:#bc8cff; --code:#0a0e14; --codetxt:#c9d6e3;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Hiragino Sans GB","Microsoft JhengHei",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65; font-size:16px;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 22px 120px}
+  header.hero{
+    text-align:center; padding:64px 22px 40px;
+    background:radial-gradient(1200px 400px at 50% -120px, rgba(78,161,255,.18), transparent);
+    border-bottom:1px solid var(--border);
+  }
+  header.hero h1{font-size:2.4rem; margin:0 0 8px; letter-spacing:-.5px}
+  header.hero .tag{color:var(--muted); font-size:1.05rem; margin:0}
+  header.hero code{color:var(--accent)}
+  .badges{margin-top:18px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
+  .badge{
+    font-size:.78rem; padding:4px 10px; border-radius:999px;
+    border:1px solid var(--border); background:var(--panel); color:var(--muted);
+  }
+
+  .langbar{
+    position:sticky; top:0; z-index:50; backdrop-filter:blur(8px);
+    background:rgba(13,17,23,.82); border-bottom:1px solid var(--border);
+    display:flex; gap:8px; justify-content:center; padding:12px;
+  }
+  .langbar button{
+    font:inherit; cursor:pointer; padding:7px 20px; border-radius:8px;
+    border:1px solid var(--border); background:var(--panel); color:var(--muted);
+    transition:.15s; font-weight:600; font-size:.92rem;
+  }
+  .langbar button:hover{color:var(--txt); border-color:var(--accent)}
+  .langbar button.active{background:var(--accent); color:#05101f; border-color:var(--accent)}
+
+  section{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:26px 28px; margin-top:24px;
+  }
+  section h2{margin:0 0 6px; font-size:1.45rem; display:flex; align-items:center; gap:12px}
+  section h2 .n{
+    flex:0 0 auto; width:34px; height:34px; border-radius:9px;
+    background:var(--panel2); border:1px solid var(--border); color:var(--accent);
+    display:grid; place-items:center; font-size:1rem; font-weight:700;
+  }
+  section h3{font-size:1.08rem; margin:22px 0 6px; color:#e8eef6}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+  strong{color:#fff}
+  a{color:var(--accent)}
+  ul,ol{margin:10px 0; padding-left:22px}
+  li{margin:6px 0}
+
+  code:not(pre code){
+    background:var(--code); color:var(--accent); padding:2px 6px;
+    border-radius:5px; font-size:.86em;
+    font-family:"SF Mono",ui-monospace,Menlo,Monaco,Consolas,monospace;
+  }
+  pre{
+    background:var(--code); color:var(--codetxt); border:1px solid var(--border);
+    border-radius:10px; padding:16px 18px; overflow:auto; font-size:.86rem;
+    font-family:"SF Mono",ui-monospace,Menlo,Monaco,Consolas,monospace; line-height:1.55;
+  }
+  pre .cmt{color:#6b7686}
+  pre .kw{color:#ff7b72}
+  pre .str{color:#a5d6ff}
+  pre .fn{color:#d2a8ff}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem}
+  th,td{border:1px solid var(--border); padding:9px 12px; text-align:left; vertical-align:top}
+  th{background:var(--panel2); color:#e8eef6}
+
+  .callout{
+    border-left:3px solid var(--amber); background:rgba(210,153,34,.08);
+    padding:12px 16px; border-radius:0 8px 8px 0; margin:16px 0;
+  }
+  .callout.blue{border-color:var(--accent); background:rgba(78,161,255,.08)}
+  .callout.green{border-color:var(--green); background:rgba(63,185,80,.08)}
+  .callout.red{border-color:var(--red); background:rgba(248,81,73,.08)}
+
+  .ladder{
+    font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:.9rem;
+    background:var(--code); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; margin:14px 0; max-width:340px;
+  }
+  .ladder .row{display:flex; justify-content:space-between; padding:2px 4px; border-radius:4px}
+  .ladder .ask{color:var(--red)}
+  .ladder .bid{color:var(--green)}
+  .ladder .spread{color:var(--muted); text-align:center; border-top:1px dashed var(--border); border-bottom:1px dashed var(--border); margin:6px 0; padding:4px; font-size:.8rem; display:block}
+  .ladder .row .q{color:var(--muted)}
+
+  /* action chips */
+  .act{display:inline-block; font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:.78rem; padding:2px 9px; border-radius:5px; font-weight:600; border:1px solid var(--border)}
+  .act.applied{color:var(--green); background:rgba(63,185,80,.1); border-color:var(--green)}
+  .act.buffered{color:var(--amber); background:rgba(210,153,34,.1); border-color:var(--amber)}
+  .act.duplicate{color:var(--muted); background:rgba(139,151,168,.1)}
+  .act.resync{color:var(--red); background:rgba(248,81,73,.1); border-color:var(--red)}
+
+  /* sequence stream */
+  .seq{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:12px 0; font-family:"SF Mono",ui-monospace,Menlo,monospace}
+  .pkt{padding:6px 11px; border-radius:8px; border:1px solid var(--border); background:var(--panel2); font-size:.85rem; text-align:center}
+  .pkt small{display:block; color:var(--muted); font-size:.68rem}
+  .pkt.snap{border-color:var(--purple); color:var(--purple)}
+  .pkt.ok{border-color:var(--green); color:var(--green)}
+  .pkt.buf{border-color:var(--amber); color:var(--amber)}
+  .pkt.dup{opacity:.5; text-decoration:line-through}
+  .pkt.gap{border-style:dashed; border-color:var(--red); color:var(--red)}
+
+  /* walkthrough steps */
+  .step{display:flex; gap:14px; align-items:flex-start; margin:0; padding:16px 0; border-top:1px solid var(--border)}
+  .step:first-of-type{border-top:none}
+  .step .dot{flex:0 0 auto; width:30px; height:30px; border-radius:50%; background:var(--panel2); border:1px solid var(--accent); color:var(--accent); display:grid; place-items:center; font-weight:700; font-size:.85rem}
+  .step.buf .dot{border-color:var(--amber); color:var(--amber)}
+  .step.done .dot{border-color:var(--green); color:var(--green)}
+  .step .body{flex:1 1 auto; min-width:0}
+  .step .body .t{margin:0 0 6px}
+  .meter{font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:.82rem; background:var(--code); border:1px solid var(--border); border-radius:8px; padding:7px 12px; margin:6px 6px 6px 0; display:inline-block}
+  .meter b{color:var(--accent)}
+  .meter .buf{color:var(--amber)}
+  .meter .ok{color:var(--green)}
+
+  .lang-zh{display:none}
+  body.show-zh .lang-en{display:none}
+  body.show-zh .lang-zh{display:block}
+  body.show-zh .lang-zh.inline{display:inline}
+
+  footer{text-align:center; color:var(--muted); font-size:.85rem; margin-top:40px}
+  .toc{font-size:.92rem}
+  .toc a{display:inline-block; margin:3px 10px 3px 0; color:var(--muted); text-decoration:none}
+  .toc a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>📡 market-data-feed</h1>
+  <p class="tag lang-en">A sequenced feed handler that keeps a local order book in sync — through reordering, duplicates &amp; gaps.</p>
+  <p class="tag lang-zh">一個有序的 feed handler,喺亂序、重複、斷單之中,令本地 order book 同交易所保持一致。</p>
+  <div class="badges">
+    <span class="badge">Go 1.22</span>
+    <span class="badge">~250 lines</span>
+    <span class="badge">zero dependencies</span>
+    <span class="badge">8 passing tests</span>
+  </div>
+</header>
+
+<div class="langbar">
+  <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+  <button id="btn-zh" onclick="setLang('zh')">廣東話</button>
+</div>
+
+<div class="wrap">
+
+  <section>
+    <div class="toc">
+      <span class="lang-en"><strong>Contents:</strong></span>
+      <span class="lang-zh"><strong>目錄:</strong></span>
+      <a href="#s1"><span class="lang-en">1 · What it is</span><span class="lang-zh inline">1 · 係乜嘢</span></a>
+      <a href="#s2"><span class="lang-en">2 · The 3 hazards</span><span class="lang-zh inline">2 · 三大危害</span></a>
+      <a href="#s3"><span class="lang-en">3 · Snapshot + deltas</span><span class="lang-zh inline">3 · 快照 + 增量</span></a>
+      <a href="#s4"><span class="lang-en">4 · Architecture</span><span class="lang-zh inline">4 · 架構</span></a>
+      <a href="#s5"><span class="lang-en">5 · State &amp; structures</span><span class="lang-zh inline">5 · 狀態同結構</span></a>
+      <a href="#s6"><span class="lang-en">6 · The Process() rule</span><span class="lang-zh inline">6 · Process() 規則</span></a>
+      <a href="#s7"><span class="lang-en">7 · Demo: gap recovery</span><span class="lang-zh inline">7 · Demo:斷單復原</span></a>
+      <a href="#s8"><span class="lang-en">8 · Trade-offs &amp; next</span><span class="lang-zh inline">8 · 取捨同下一步</span></a>
+      <a href="#s9"><span class="lang-en">9 · How to learn it</span><span class="lang-zh inline">9 · 點樣學</span></a>
+    </div>
+  </section>
+
+  <!-- ===== 1 ===== -->
+  <section id="s1">
+    <h2><span class="n">1</span><span class="lang-en">What this thing is</span><span class="lang-zh">呢個 project 係乜嘢</span></h2>
+    <div class="lang-en">
+      <p>An exchange streams you a firehose of order-book updates. Your job: keep a <strong>local copy of the book</strong> that exactly matches the exchange's — so your trading logic reads correct prices. This repo is the piece that does that: a <strong>feed handler</strong>. ~250 lines of Go, <strong>zero dependencies</strong>.</p>
+      <p>The hard part isn't applying updates — it's that the network <em>lies</em>: messages arrive <strong>out of order</strong>, get <strong>duplicated</strong>, or go <strong>missing</strong>. The handler keeps the book correct anyway, using the same <strong>snapshot + deltas</strong> protocol every real exchange uses. It's the natural sibling of a matching engine (which <em>produces</em> these updates).</p>
+    </div>
+    <div class="lang-zh">
+      <p>交易所會用水喉咁射一大堆 order-book 更新畀你。你嘅工作:維持一份<strong>本地嘅 book</strong>,而且要同交易所嗰邊<strong>一模一樣</strong> —— 咁你嘅交易邏輯先讀到正確嘅價。呢個 repo 就係做呢件事嗰嚿嘢:一個 <strong>feed handler(行情處理器)</strong>。大約 250 行 Go,<strong>零依賴</strong>。</p>
+      <p>難嘅唔係套用更新,而係個網絡會<em>呃你</em>:啲訊息會<strong>亂序到</strong>、會<strong>重複</strong>、會<strong>失蹤</strong>。個 handler 喺呢啲情況下仍然要保持個 book 正確,用嘅就係每間真實交易所都用嘅 <strong>snapshot + deltas(快照 + 增量)</strong>協議。佢同 matching engine 係天生一對(matching engine 負責<em>產生</em>呢啲更新)。</p>
+    </div>
+  </section>
+
+  <!-- ===== 2 ===== -->
+  <section id="s2">
+    <h2><span class="n">2</span><span class="lang-en">The three hazards</span><span class="lang-zh">三大危害</span></h2>
+    <div class="lang-en"><p>A feed runs over an unreliable transport. You <em>will</em> see all of these — the whole handler exists to survive them:</p></div>
+    <div class="lang-zh"><p>Feed 行喺一個唔可靠嘅傳輸上面。你<em>一定</em>會撞到以下全部 —— 成個 handler 存在嘅意義就係捱得過佢哋:</p></div>
+    <table>
+      <tr>
+        <th><span class="lang-en">Hazard</span><span class="lang-zh">危害</span></th>
+        <th><span class="lang-en">What the handler does</span><span class="lang-zh">Handler 點處理</span></th>
+      </tr>
+      <tr>
+        <td><strong><span class="lang-en">Out-of-order</span><span class="lang-zh">亂序</span></strong><br><span class="muted">seq 3 before seq 2</span></td>
+        <td><span class="lang-en">Buffer the future message; apply it automatically once the gap fills. <span class="act buffered">Buffered</span></span><span class="lang-zh">將「未來」嗰封訊息 buffer 住;個 gap 一填返就自動套用。 <span class="act buffered">Buffered</span></span></td>
+      </tr>
+      <tr>
+        <td><strong><span class="lang-en">Duplicate / stale</span><span class="lang-zh">重複 / 過時</span></strong><br><span class="muted">seq replayed</span></td>
+        <td><span class="lang-en">Drop it — applying twice corrupts the book. Idempotent. <span class="act duplicate">Duplicate</span></span><span class="lang-zh">直接掉咗 —— 套用兩次會搞壞個 book。冪等(idempotent)。 <span class="act duplicate">Duplicate</span></span></td>
+      </tr>
+      <tr>
+        <td><strong><span class="lang-en">Gap</span><span class="lang-zh">斷單</span></strong><br><span class="muted">seq 2 never arrives</span></td>
+        <td><span class="lang-en">Buffer successors; if the buffer overflows the gap is unrecoverable → tell the caller to re-snapshot. <span class="act resync">Resync</span></span><span class="lang-zh">將後續訊息 buffer 住;如果 buffer 滿瀉,個 gap 救唔返 → 叫上層重新攞快照。 <span class="act resync">Resync</span></span></td>
+      </tr>
+      <tr>
+        <td><strong><span class="lang-en">Startup ordering</span><span class="lang-zh">開機次序</span></strong><br><span class="muted">deltas before snapshot</span></td>
+        <td><span class="lang-en">Buffer them; the snapshot sets the baseline, then buffered deltas drain in order.</span><span class="lang-zh">先 buffer 住;快照定咗基準之後,啲 buffer 住嘅 delta 就會順序排出嚟。</span></td>
+      </tr>
+    </table>
+    <div class="callout blue">
+      <div class="lang-en"><strong>The one rule that drives everything:</strong> apply messages <em>only</em> in exact sequence order. Everything else — buffering, dropping, resyncing — is just bookkeeping around that single rule.</div>
+      <div class="lang-zh"><strong>貫穿全部嘅唯一規則:</strong>只可以<em>嚴格按照 sequence 次序</em>套用訊息。其餘所有嘢 —— buffer、掉、resync —— 都只係圍住呢條規則做嘅後勤工作。</div>
+    </div>
+  </section>
+
+  <!-- ===== 3 ===== -->
+  <section id="s3">
+    <h2><span class="n">3</span><span class="lang-en">The protocol: snapshot + deltas</span><span class="lang-zh">協議:快照 + 增量</span></h2>
+    <div class="lang-en">
+      <ul>
+        <li><strong>Snapshot</strong> — the full book + the sequence baseline. Resets local state and sets <code>expected = snapshot.Seq + 1</code>.</li>
+        <li><strong>Delta</strong> — incremental level changes carrying the next <code>Seq</code>. An <code>Update</code> with <code>Size == 0</code> <em>removes</em> that price level.</li>
+      </ul>
+      <p>You can't ship the whole book on every tick (too big), and you can't send only deltas (you'd never know the starting point). So: one snapshot to anchor, then a stream of small deltas — each tagged with a sequence number so you can detect anything missing.</p>
+    </div>
+    <div class="lang-zh">
+      <ul>
+        <li><strong>Snapshot(快照)</strong> —— 完整個 book + sequence 基準。重設本地狀態,並設 <code>expected = snapshot.Seq + 1</code>。</li>
+        <li><strong>Delta(增量)</strong> —— 帶住下一個 <code>Seq</code> 嘅逐格改動。一個 <code>Update</code> 如果 <code>Size == 0</code> 就係<em>移除</em>嗰個價位。</li>
+      </ul>
+      <p>你唔可以每一格都成個 book 射出嚟(太大),又唔可以淨係send delta(咁你永遠唔知起點喺邊)。所以:用一個快照定錨,跟住一連串細細粒嘅 delta —— 每封都貼住一個 sequence number,等你偵測到有冇嘢漏咗。</p>
+    </div>
+    <div class="callout">
+      <div class="lang-en"><code>Process(msg)</code> returns one of four <strong>Actions</strong>: <span class="act applied">Applied</span> <span class="act buffered">Buffered</span> <span class="act duplicate">Duplicate</span> <span class="act resync">Resync</span>. That return value <em>is</em> the handler's whole contract with the caller.</div>
+      <div class="lang-zh"><code>Process(msg)</code> 會回傳四個 <strong>Action</strong> 之一:<span class="act applied">Applied</span> <span class="act buffered">Buffered</span> <span class="act duplicate">Duplicate</span> <span class="act resync">Resync</span>。呢個回傳值<em>就係</em>個 handler 同上層之間嘅全部契約。</div>
+    </div>
+  </section>
+
+  <!-- ===== 4 ===== -->
+  <section id="s4">
+    <h2><span class="n">4</span><span class="lang-en">Architecture</span><span class="lang-zh">架構</span></h2>
+    <pre><span class="cmt">internal/feed/feed.go        </span><span class="cmt"># the handler. Pure logic, no I/O.</span>
+<span class="cmt">internal/feed/feed_test.go   </span><span class="cmt"># 8 tests, one per hazard</span>
+<span class="cmt">cmd/demo/main.go             </span><span class="cmt"># a scrambled stream (out-of-order + dup + gap)</span></pre>
+    <div class="lang-en"><p>Same discipline as a good engine: the handler does <strong>no networking, no I/O, no concurrency</strong>. It's a pure state machine — feed it <code>Message</code>s, it returns <code>Action</code>s. That's why the whole thing is unit-testable without a single socket.</p></div>
+    <div class="lang-zh"><p>同一個好引擎一樣嘅紀律:個 handler <strong>冇網絡、冇 I/O、冇 concurrency</strong>。佢係一部純粹嘅狀態機 —— 你餵 <code>Message</code> 入去,佢回傳 <code>Action</code>。所以成件嘢可以完全唔開 socket 都 unit-test 到。</p></div>
+  </section>
+
+  <!-- ===== 5 ===== -->
+  <section id="s5">
+    <h2><span class="n">5</span><span class="lang-en">State &amp; data structures</span><span class="lang-zh">狀態同數據結構</span></h2>
+    <div class="lang-en"><p>The <code>Handler</code> holds just enough state to enforce "in sequence order only":</p></div>
+    <div class="lang-zh"><p>個 <code>Handler</code> 只係揸住啱啱夠嘅狀態去執行「淨係按 sequence 次序」:</p></div>
+    <pre>Handler
+ ├─ expectedSeq  uint64            <span class="cmt">→ the next seq we're allowed to apply</span>
+ ├─ initialized  bool              <span class="cmt">→ has a snapshot arrived yet?</span>
+ ├─ buffer       map[seq]Message   <span class="cmt">→ future messages parked, by seq</span>
+ ├─ maxBuffer    int               <span class="cmt">→ gap is unrecoverable past this many</span>
+ ├─ stats        Stats             <span class="cmt">→ applied / buffered / dup / resync counts</span>
+ └─ book         *Book             <span class="cmt">→ the local L2 view</span>
+                  ├─ bids  map[price]size
+                  └─ asks  map[price]size</pre>
+    <div class="lang-en">
+      <p>The <code>Book</code> is deliberately simple — an <strong>L2 (price-aggregated)</strong> view: just <code>map[price]→size</code> per side. No per-order detail, because a feed only carries aggregated levels. <code>Size == 0</code> deletes the key. Best bid/ask is a linear scan for the max/min key (fine at L2 sizes).</p>
+    </div>
+    <div class="lang-zh">
+      <p>個 <code>Book</code> 故意整得好簡單 —— 一個 <strong>L2(按價格匯總)</strong>視圖:每邊就係 <code>map[price]→size</code>。冇逐張單嘅細節,因為 feed 只係帶匯總後嘅價位。<code>Size == 0</code> 就刪走個 key。最佳買/賣價就 linear scan 搵最大/最細 key(L2 規模下冇問題)。</p>
+    </div>
+    <div class="callout green">
+      <div class="lang-en"><strong>The dedup trick is free.</strong> Because state is keyed by <code>expectedSeq</code>, a stale message (<code>seq &lt; expectedSeq</code>) is detected with one integer compare — no need to remember every id you've seen. Sequence numbers <em>are</em> the idempotency key.</div>
+      <div class="lang-zh"><strong>去重(dedup)係免費嘅。</strong>因為狀態係用 <code>expectedSeq</code> 做 key,一封過時訊息(<code>seq &lt; expectedSeq</code>)淨係用一個整數比較就偵測到 —— 唔使記住你見過嘅每個 id。Sequence number <em>本身</em>就係冪等鍵。</div>
+    </div>
+  </section>
+
+  <!-- ===== 6 ===== -->
+  <section id="s6">
+    <h2><span class="n">6</span><span class="lang-en">The Process() rule</span><span class="lang-zh">Process() 規則</span></h2>
+    <div class="lang-en"><p>One function decides everything. Read it as a decision tree:</p></div>
+    <div class="lang-zh"><p>一個 function 決定晒所有嘢。當佢係一棵決策樹咁讀:</p></div>
+    <pre class="lang-en"><span class="kw">Process</span>(msg):
+  <span class="kw">if</span> Snapshot:
+      reset book → apply its levels
+      expectedSeq = msg.Seq + 1 ; initialized = true
+      <span class="fn">drain</span>()                         <span class="cmt">// buffered successors may now apply</span>
+      <span class="kw">return</span> <span class="kw">Applied</span>
+
+  <span class="cmt">// it's a Delta:</span>
+  <span class="kw">if</span> initialized <span class="kw">and</span> msg.Seq &lt; expectedSeq → <span class="kw">return</span> <span class="kw">Duplicate</span>   <span class="cmt">// stale</span>
+  <span class="kw">if</span> initialized <span class="kw">and</span> msg.Seq == expectedSeq:
+      apply it ; expectedSeq++
+      <span class="fn">drain</span>()                         <span class="cmt">// this may unblock the buffer</span>
+      <span class="kw">return</span> <span class="kw">Applied</span>
+
+  <span class="cmt">// future msg, or a delta before any snapshot:</span>
+  <span class="kw">if</span> already in buffer → <span class="kw">return</span> <span class="kw">Duplicate</span>
+  <span class="kw">if</span> buffer full      → <span class="kw">return</span> <span class="kw">Resync</span>
+  buffer[msg.Seq] = msg ; <span class="kw">return</span> <span class="kw">Buffered</span></pre>
+    <pre class="lang-zh"><span class="kw">Process</span>(msg):
+  <span class="kw">如果</span> 係 Snapshot:
+      重設個 book → 套用佢啲價位
+      expectedSeq = msg.Seq + 1 ; initialized = true
+      <span class="fn">drain</span>()                         <span class="cmt">// buffer 住嘅後續可能即刻可以套用</span>
+      <span class="kw">return</span> <span class="kw">Applied</span>
+
+  <span class="cmt">// 係 Delta:</span>
+  <span class="kw">如果</span> 已初始化 <span class="kw">而且</span> msg.Seq &lt; expectedSeq → <span class="kw">return</span> <span class="kw">Duplicate</span>   <span class="cmt">// 過時</span>
+  <span class="kw">如果</span> 已初始化 <span class="kw">而且</span> msg.Seq == expectedSeq:
+      套用佢 ; expectedSeq++
+      <span class="fn">drain</span>()                         <span class="cmt">// 呢一下可能解封個 buffer</span>
+      <span class="kw">return</span> <span class="kw">Applied</span>
+
+  <span class="cmt">// 未來訊息,或者快照前嘅 delta:</span>
+  <span class="kw">如果</span> buffer 入面已經有 → <span class="kw">return</span> <span class="kw">Duplicate</span>
+  <span class="kw">如果</span> buffer 滿咗      → <span class="kw">return</span> <span class="kw">Resync</span>
+  buffer[msg.Seq] = msg ; <span class="kw">return</span> <span class="kw">Buffered</span></pre>
+    <div class="callout">
+      <div class="lang-en"><strong><code>drain()</code> is the clever bit.</strong> After any in-order apply, it (1) deletes now-stale buffered messages, then (2) keeps pulling <code>buffer[expectedSeq]</code> and applying it as long as the next seq is sitting in the buffer. So one arriving message can trigger a cascade of buffered ones applying at once — that's how a filled gap "catches up" instantly.</div>
+      <div class="lang-zh"><strong><code>drain()</code> 先係精髓。</strong>每次順序套用之後,佢會(1)刪走已經過時嘅 buffer 訊息,然後(2)只要下一個 seq 喺 buffer 度,就不停攞 <code>buffer[expectedSeq]</code> 出嚟套用。所以一封到埠嘅訊息可以觸發一連串 buffer 住嘅訊息一次過套用 —— 個填返嘅 gap 就係咁瞬間「追返晒」。</div>
+    </div>
+  </section>
+
+  <!-- ===== 7 ===== -->
+  <section id="s7">
+    <h2><span class="n">7</span><span class="lang-en">Demo: watch a gap recover</span><span class="lang-zh">Demo:睇住個 gap 自己復原</span></h2>
+    <div class="lang-en"><p>The demo delivers the stream the way a real network would — scrambled, with a duplicate and a gap — and the book still comes out perfect. The exchange's <em>intended</em> order:</p></div>
+    <div class="lang-zh"><p>個 demo 會用真實網絡嗰種方式送個 stream —— 打亂咗、有重複、有 gap —— 但個 book 照樣完美砌返出嚟。交易所<em>原本想要</em>嘅次序:</p></div>
+    <div class="seq">
+      <div class="pkt snap">snap<small>seq 0</small></div>
+      <div class="pkt">d1<small>bid 100→8</small></div>
+      <div class="pkt">d2<small>ask 101 remove</small></div>
+      <div class="pkt">d3<small>bid 98→4</small></div>
+      <div class="pkt">d4<small>ask 103→5</small></div>
+      <div class="pkt">d5<small>bid 99 remove</small></div>
+    </div>
+    <div class="lang-en"><p>But they <em>arrive</em> like this — note seq 3 jumps ahead of seq 2, and seq 1 repeats:</p></div>
+    <div class="lang-zh"><p>但佢哋實際<em>到埗</em>係咁 —— 留意 seq 3 爬咗喺 seq 2 前面,而且 seq 1 重複咗:</p></div>
+    <div class="seq">
+      <div class="pkt snap">snap 0</div>
+      <div class="pkt">d1</div>
+      <div class="pkt gap">d3 ⚡</div>
+      <div class="pkt">d2</div>
+      <div class="pkt dup">d1</div>
+      <div class="pkt">d4</div>
+      <div class="pkt">d5</div>
+    </div>
+
+    <div class="lang-en"><p>Keep your eye on <span class="meter">expected = <b>?</b></span> (next seq allowed) and <span class="meter">buffer = <span class="buf">[ ]</span></span> as each arrives:</p></div>
+    <div class="lang-zh"><p>盯住 <span class="meter">expected = <b>?</b></span>(下一個准套用嘅 seq)同 <span class="meter">buffer = <span class="buf">[ ]</span></span>,逐封睇:</p></div>
+
+    <div class="step done">
+      <div class="dot">✓</div>
+      <div class="body">
+        <p class="t lang-en"><strong>snap seq 0</strong> → resets the book, sets the baseline. <span class="act applied">Applied</span></p>
+        <p class="t lang-zh"><strong>snap seq 0</strong> → 重設個 book,定好基準。 <span class="act applied">Applied</span></p>
+        <div class="meter">expected = <b>1</b></div><div class="meter">buffer = <span class="buf">[ ]</span></div>
+      </div>
+    </div>
+    <div class="step done">
+      <div class="dot">✓</div>
+      <div class="body">
+        <p class="t lang-en"><strong>d1 (seq 1)</strong> == expected → apply (bid 100 → 8). <span class="act applied">Applied</span></p>
+        <p class="t lang-zh"><strong>d1 (seq 1)</strong> == expected → 套用(bid 100 → 8)。 <span class="act applied">Applied</span></p>
+        <div class="meter">expected = <b>2</b></div><div class="meter">buffer = <span class="buf">[ ]</span></div>
+      </div>
+    </div>
+    <div class="step buf">
+      <div class="dot">⏸</div>
+      <div class="body">
+        <p class="t lang-en"><strong>d3 (seq 3)</strong> arrives early — expected is 2, not 3. <strong>This is the gap.</strong> Don't apply it (that would skip seq 2 and corrupt the book) — park it. <span class="act buffered">Buffered</span></p>
+        <p class="t lang-zh"><strong>d3 (seq 3)</strong> 早到咗 —— expected 係 2,唔係 3。<strong>呢個就係 gap。</strong>唔可以套用(咁會跳過 seq 2 搞壞個 book)—— 泊起佢。 <span class="act buffered">Buffered</span></p>
+        <div class="meter">expected = <b>2</b> <span class="muted">(unchanged)</span></div><div class="meter">buffer = <span class="buf">[ 3 ]</span></div>
+      </div>
+    </div>
+    <div class="step done">
+      <div class="dot">✓✓</div>
+      <div class="body">
+        <p class="t lang-en"><strong>d2 (seq 2)</strong> == expected → apply (remove ask 101). expected becomes 3 → <code>drain()</code> looks in the buffer, finds <strong>seq 3 waiting</strong>, applies it too (bid 98 → 4)! One message, two applies. <span class="act applied">Applied</span></p>
+        <p class="t lang-zh"><strong>d2 (seq 2)</strong> == expected → 套用(移除 ask 101)。expected 變 3 → <code>drain()</code> 望入 buffer,發現 <strong>seq 3 喺度等</strong>,順手連佢都套埋(bid 98 → 4)!一封訊息,套用兩次。 <span class="act applied">Applied</span></p>
+        <div class="meter">expected = <b>2 → 3 → 4</b></div><div class="meter">buffer = <span class="ok">[ ] drained!</span></div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="dot">✕</div>
+      <div class="body">
+        <p class="t lang-en"><strong>d1 again (seq 1)</strong> — but 1 &lt; expected 4. Already applied → drop it. The book does <strong>not</strong> change. <span class="act duplicate">Duplicate</span></p>
+        <p class="t lang-zh"><strong>d1 again (seq 1)</strong> —— 但 1 &lt; expected 4。已經套用過 → 掉咗。個 book <strong>唔會</strong>變。 <span class="act duplicate">Duplicate</span></p>
+        <div class="meter">expected = <b>4</b> <span class="muted">(unchanged)</span></div>
+      </div>
+    </div>
+    <div class="step done">
+      <div class="dot">✓</div>
+      <div class="body">
+        <p class="t lang-en"><strong>d4, d5</strong> arrive in order → applied normally (add ask 103; remove bid 99). <span class="act applied">Applied</span></p>
+        <p class="t lang-zh"><strong>d4、d5</strong> 順序到 → 正常套用(加 ask 103;移除 bid 99)。 <span class="act applied">Applied</span></p>
+        <div class="meter">expected = <b>6</b></div>
+      </div>
+    </div>
+
+    <div class="lang-en"><p><strong>The rebuilt book — correct despite the scramble:</strong></p></div>
+    <div class="lang-zh"><p><strong>砌返出嚟嘅 book —— 就算被打亂都係啱嘅:</strong></p></div>
+    <div class="ladder">
+      <div class="row ask"><span>ASK 103</span><span class="q">x5</span></div>
+      <div class="row ask"><span>ASK 102</span><span class="q">x6</span></div>
+      <span class="spread">– spread –</span>
+      <div class="row bid"><span>BID 100</span><span class="q">x8</span></div>
+      <div class="row bid"><span>BID  98</span><span class="q">x4</span></div>
+    </div>
+    <pre><span class="cmt">Stats: applied=6  buffered=1  duplicates=1  resyncs=0</span></pre>
+    <div class="callout green">
+      <div class="lang-en"><strong>The whole point in one line:</strong> the stream was reordered (d3 early), duplicated (d1 twice) and gapped — yet the final book is byte-for-byte what the exchange intended. The handler never applied anything out of sequence.</div>
+      <div class="lang-zh"><strong>成個重點一句講晒:</strong>個 stream 被亂序(d3 早到)、重複(d1 兩次)、有 gap —— 但最後個 book 同交易所想要嘅一模一樣。個 handler 由頭到尾冇試過唔按 sequence 套用任何嘢。</div>
+    </div>
+  </section>
+
+  <!-- ===== 8 ===== -->
+  <section id="s8">
+    <h2><span class="n">8</span><span class="lang-en">Trade-offs &amp; next steps</span><span class="lang-zh">取捨同下一步</span></h2>
+    <div class="lang-en">
+      <ul>
+        <li><strong>Not concurrency-safe — by design.</strong> A feed handler runs on <em>one goroutine per stream</em>; the sequence number already serialises everything, so no lock is needed (same philosophy as a matching engine's single matching thread).</li>
+        <li><strong>Gap recovery is overflow-only.</strong> Today a gap is declared dead only when the buffer fills. A real handler also adds a <strong>timeout</strong>: if seq 2 hasn't arrived in N ms, request a snapshot rather than waiting forever.</li>
+        <li><strong>Resync is signalled, not performed.</strong> The handler returns <span class="act resync">Resync</span>; wiring that to actually re-request a snapshot over a websocket is next step #1.</li>
+        <li><strong>One symbol per handler.</strong> Scale to many instruments with a router that fans each symbol's stream to its own handler.</li>
+      </ul>
+    </div>
+    <div class="lang-zh">
+      <ul>
+        <li><strong>唔係 concurrency-safe —— 而且係特登嘅。</strong>一個 feed handler 行喺 <em>一條 stream 一條 goroutine</em>;sequence number 本身已經序列化晒所有嘢,所以唔使鎖(同 matching engine 嘅單一撮合 thread 同一個哲學)。</li>
+        <li><strong>斷單復原淨係靠「滿瀉」觸發。</strong>而家個 gap 淨係喺 buffer 滿先當佢死。真實 handler 仲會加 <strong>timeout</strong>:如果 seq 2 喺 N 毫秒內未到,就主動攞快照,唔好等到天荒地老。</li>
+        <li><strong>Resync 只係發訊號,唔係真做。</strong>個 handler 回傳 <span class="act resync">Resync</span>;將佢駁去 websocket 度真係重新攞快照,就係頭號 next step。</li>
+        <li><strong>一個 handler 一隻商品。</strong>要做多隻商品就加一個 router,將每隻 symbol 嘅 stream 分流去佢自己嘅 handler。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 9 ===== -->
+  <section id="s9">
+    <h2><span class="n">9</span><span class="lang-en">How to learn it hands-on</span><span class="lang-zh">點樣落手學</span></h2>
+    <div class="lang-en">
+      <ol>
+        <li><strong>Read <code>feed_test.go</code> first</strong> — each test is one hazard, spelled out as a tiny scenario (out-of-order, duplicate, gap-overflow, pre-snapshot, stale-prune).</li>
+        <li>Then read <code>Process</code> and <code>drain</code> in <code>feed.go</code> next to the decision tree above.</li>
+        <li><strong>Edit <code>cmd/demo/main.go</code></strong> — reorder the delivery slice, add another duplicate, or shrink the buffer to force a <span class="act resync">Resync</span>. Predict the Actions before running <code>go run ./cmd/demo</code>.</li>
+        <li>Try adding a <strong>gap timeout</strong>: track when the oldest buffered seq arrived and return <span class="act resync">Resync</span> if the gap is too old — a great proof you understand the buffering model.</li>
+      </ol>
+    </div>
+    <div class="lang-zh">
+      <ol>
+        <li><strong>先讀 <code>feed_test.go</code></strong> —— 每個 test 就係一種危害,寫成一個迷你情景(亂序、重複、gap 滿瀉、快照前、過時清除)。</li>
+        <li>然後讀 <code>feed.go</code> 入面嘅 <code>Process</code> 同 <code>drain</code>,對住上面棵決策樹睇。</li>
+        <li><strong>改 <code>cmd/demo/main.go</code></strong> —— 打亂個 delivery slice、加多封重複、或者縮細個 buffer 逼出一個 <span class="act resync">Resync</span>。跑 <code>go run ./cmd/demo</code> 之前先估啲 Action。</li>
+        <li>試下加一個 <strong>gap timeout</strong>:記住最舊嗰封 buffer seq 幾時到,gap 太舊就回傳 <span class="act resync">Resync</span> —— 係證明你明 buffering 模型嘅好練習。</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <p>market-data-feed · <span class="lang-en">generated explainer page · toggle 廣東話 / English above</span><span class="lang-zh">教學頁 · 上面可切換 廣東話 / English</span></p>
+  </footer>
+</div>
+
+<script>
+  function setLang(l){
+    document.body.classList.toggle('show-zh', l === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
+    try{ localStorage.setItem('feed-lang', l); }catch(e){}
+  }
+  try{
+    var saved = localStorage.getItem('feed-lang');
+    if(saved) setLang(saved);
+  }catch(e){}
+</script>
+</body>
+</html>
