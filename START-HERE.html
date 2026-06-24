@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here — what is this project? / 由呢度開始</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --border:#2a3240;
+    --txt:#d6deeb; --muted:#8b97a8; --accent:#4ea1ff; --green:#3fb950;
+    --red:#f85149; --amber:#d29922; --purple:#bc8cff; --code:#0a0e14;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Hiragino Sans GB","Microsoft JhengHei",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.7; font-size:17px;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 22px 120px}
+  header.hero{
+    text-align:center; padding:56px 22px 36px;
+    background:radial-gradient(1100px 380px at 50% -120px, rgba(78,161,255,.18), transparent);
+    border-bottom:1px solid var(--border);
+  }
+  header.hero h1{font-size:2.1rem; margin:0 0 10px; letter-spacing:-.5px}
+  header.hero .tag{color:var(--muted); font-size:1.08rem; margin:0; max-width:560px; margin:0 auto}
+
+  .langbar{
+    position:sticky; top:0; z-index:50; backdrop-filter:blur(8px);
+    background:rgba(13,17,23,.82); border-bottom:1px solid var(--border);
+    display:flex; gap:8px; justify-content:center; padding:12px;
+  }
+  .langbar button{
+    font:inherit; cursor:pointer; padding:7px 20px; border-radius:8px;
+    border:1px solid var(--border); background:var(--panel); color:var(--muted);
+    transition:.15s; font-weight:600; font-size:.92rem;
+  }
+  .langbar button:hover{color:var(--txt); border-color:var(--accent)}
+  .langbar button.active{background:var(--accent); color:#05101f; border-color:var(--accent)}
+
+  section{
+    background:var(--panel); border:1px solid var(--border); border-radius:14px;
+    padding:24px 28px; margin-top:22px;
+  }
+  section h2{margin:0 0 4px; font-size:1.4rem; display:flex; align-items:center; gap:12px}
+  section h2 .n{
+    flex:0 0 auto; width:34px; height:34px; border-radius:9px;
+    background:var(--panel2); border:1px solid var(--border); color:var(--accent);
+    display:grid; place-items:center; font-size:1rem; font-weight:700;
+  }
+  p{margin:12px 0}
+  .muted{color:var(--muted)}
+  strong{color:#fff}
+  a{color:var(--accent)}
+  ul{margin:12px 0; padding-left:22px}
+  li{margin:8px 0}
+  .term{color:var(--accent); font-weight:600}
+
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:.96rem}
+  th,td{border:1px solid var(--border); padding:11px 13px; text-align:left; vertical-align:top}
+  th{background:var(--panel2); color:#e8eef6}
+
+  .callout{
+    border-left:3px solid var(--amber); background:rgba(210,153,34,.08);
+    padding:13px 17px; border-radius:0 8px 8px 0; margin:16px 0;
+  }
+  .callout.blue{border-color:var(--accent); background:rgba(78,161,255,.08)}
+  .callout.green{border-color:var(--green); background:rgba(63,185,80,.08)}
+
+  .chat{margin:14px 0; display:flex; flex-direction:column; gap:8px}
+  .bub{padding:9px 14px; border-radius:14px; max-width:85%; font-size:.95rem; border:1px solid var(--border)}
+  .bub.them{align-self:flex-start; background:var(--panel2); border-bottom-left-radius:4px}
+  .bub.bad{align-self:flex-start; background:rgba(248,81,73,.1); border-color:var(--red); border-bottom-left-radius:4px}
+  .bub small{display:block; color:var(--muted); font-size:.72rem; margin-bottom:2px}
+
+  .ladder{
+    font-family:"SF Mono",ui-monospace,Menlo,monospace; font-size:.95rem;
+    background:var(--code); border:1px solid var(--border); border-radius:10px;
+    padding:14px 16px; margin:14px 0; max-width:300px;
+  }
+  .ladder .row{display:flex; justify-content:space-between; padding:3px 4px}
+  .ladder .ask{color:var(--red)}
+  .ladder .bid{color:var(--green)}
+  .ladder .spread{color:var(--muted); text-align:center; border-top:1px dashed var(--border); border-bottom:1px dashed var(--border); margin:6px 0; padding:5px; font-size:.82rem; display:block}
+  .ladder .q{color:var(--muted)}
+
+  .pill{display:inline-block; font-size:.78rem; padding:2px 9px; border-radius:5px; font-weight:600; border:1px solid var(--border)}
+  .pill.keep{color:var(--green); background:rgba(63,185,80,.1); border-color:var(--green)}
+  .pill.wait{color:var(--amber); background:rgba(210,153,34,.1); border-color:var(--amber)}
+  .pill.drop{color:var(--muted); background:rgba(139,151,168,.12)}
+  .pill.redo{color:var(--red); background:rgba(248,81,73,.1); border-color:var(--red)}
+
+  code{
+    background:var(--code); color:var(--accent); padding:2px 6px; border-radius:5px;
+    font-size:.86em; font-family:"SF Mono",ui-monospace,Menlo,monospace;
+  }
+  pre{
+    background:var(--code); color:#c9d6e3; border:1px solid var(--border);
+    border-radius:10px; padding:14px 16px; overflow:auto; font-size:.9rem;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;
+  }
+
+  .lang-zh{display:none}
+  body.show-zh .lang-en{display:none}
+  body.show-zh .lang-zh{display:block}
+
+  footer{text-align:center; color:var(--muted); font-size:.85rem; margin-top:36px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>📡 What is this project?</h1>
+  <p class="tag lang-en">Don't panic. You opened a folder full of jargon — here's what it actually is, how it works, and why it's worth learning, in plain words.</p>
+  <p class="tag lang-zh">唔使慌。你打開咗一個成堆術語嘅 project —— 等我用最簡單嘅講法話你知:佢究竟係乜、點運作、同點解值得學。</p>
+</header>
+
+<div class="langbar">
+  <button id="btn-en" class="active" onclick="setLang('en')">English</button>
+  <button id="btn-zh" onclick="setLang('zh')">廣東話</button>
+</div>
+
+<div class="wrap">
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="n">1</span><span class="lang-en">In one sentence</span><span class="lang-zh">一句講晒</span></h2>
+    <div class="lang-en">
+      <p>This is a small <strong>practice program</strong> that keeps a <strong>live list of prices</strong> correct — even when the internet messes up the messages on the way in.</p>
+      <p>That's it. No real money. It's a coding project that shows off one useful skill. Think of it like a working model engine on a desk: it proves you understand how the real thing works.</p>
+    </div>
+    <div class="lang-zh">
+      <p>呢個係一個細細粒嘅<strong>練習程式</strong>,佢嘅工作係維持一份<strong>即時嘅價錢清單</strong>,令佢一直保持正確 —— 就算啲訊息喺網絡途中被搞亂咗都仲係啱。</p>
+      <p>就係咁多。冇真錢。佢純粹係一個 coding project,用嚟展示一個有用嘅技能。當佢係枱面上一部行得到嘅模型引擎:證明你明白真嘢點運作。</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="n">2</span><span class="lang-en">Why should YOU learn this?</span><span class="lang-zh">點解你要學呢樣?</span></h2>
+    <div class="lang-en">
+      <ul>
+        <li><strong>It's a real, in-demand job skill.</strong> Companies that build trading and finance software hire people who can do exactly this. It's a clean sample of that kind of work.</li>
+        <li><strong>The idea is bigger than finance.</strong> "Keep two computers in sync when the network is unreliable" is a pattern used in chat apps, games, databases, banking — everywhere. Learn it here, reuse it forever.</li>
+        <li><strong>It's small enough to fully understand.</strong> The whole thing is about 250 lines of code with one core idea. You can hold all of it in your head — rare and valuable when learning.</li>
+      </ul>
+    </div>
+    <div class="lang-zh">
+      <ul>
+        <li><strong>係一個真實、好搶手嘅搵食技能。</strong>啲做交易、金融軟件嘅公司,就係請識做呢樣嘢嘅人。呢個 project 係嗰種工作嘅一個乾淨樣本。</li>
+        <li><strong>呢個諗法唔止用喺金融。</strong>「喺網絡唔可靠嘅情況下,令兩部電腦保持一致」呢個模式,通訊 app、遊戲、資料庫、銀行……周圍都用。喺呢度學識,一世都用得着。</li>
+        <li><strong>佢細到你可以完全睇得明。</strong>成個嘢大約 250 行 code,得一個核心諗法。你可以成個裝晒入腦 —— 學嘢嘅時候,呢樣好難得、好值錢。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="n">3</span><span class="lang-en">The problem it solves</span><span class="lang-zh">佢解決緊咩問題</span></h2>
+    <div class="lang-en">
+      <p>Picture a <span class="term">stock exchange</span> — a giant marketplace where people buy and sell. Prices there change <em>thousands of times a second</em>.</p>
+      <p>If you're building an app that shows those prices, your app needs its own copy that <strong>always matches</strong> the exchange. So the exchange keeps texting your app tiny updates:</p>
+      <div class="chat">
+        <div class="bub them"><small>update #1</small>Someone now wants to buy 8 at $100</div>
+        <div class="bub them"><small>update #2</small>That offer to sell at $101 is gone</div>
+        <div class="bub them"><small>update #3</small>Someone wants to buy 4 at $98</div>
+      </div>
+      <p>Easy so far. But here's the catch: <strong>the internet is messy.</strong> Those texts don't always arrive nicely. Three annoying things happen:</p>
+      <div class="chat">
+        <div class="bub bad"><small>out of order</small>You get #3 <em>before</em> #2 😖</div>
+        <div class="bub bad"><small>duplicate</small>The same text arrives twice 😵</div>
+        <div class="bub bad"><small>missing</small>#2 never shows up at all 🕳️</div>
+      </div>
+      <p>If your app blindly applied texts as they landed, your price list would turn into <strong>garbage</strong>. This project is the clever bit that survives all three and keeps the list perfect.</p>
+    </div>
+    <div class="lang-zh">
+      <p>想像一個<span class="term">股票交易所</span> —— 一個好大嘅市場,有人喺度買、有人喺度賣。嗰度啲價錢<em>一秒變幾千次</em>。</p>
+      <p>如果你整緊一個 app 去顯示啲價,你個 app 就要有自己嗰份 copy,而且要同交易所<strong>永遠一致</strong>。所以交易所會不停 send 細細個更新畀你個 app:</p>
+      <div class="chat">
+        <div class="bub them"><small>更新 #1</small>有人想用 $100 買 8 個</div>
+        <div class="bub them"><small>更新 #2</small>嗰個 $101 賣盤冇咗</div>
+        <div class="bub them"><small>更新 #3</small>有人想用 $98 買 4 個</div>
+      </div>
+      <p>到呢度都好簡單。但問題嚟啦:<strong>網絡好亂。</strong>啲訊息唔會次次乖乖到。會有三件煩嘢發生:</p>
+      <div class="chat">
+        <div class="bub bad"><small>亂序</small>你收到 #3 喺 #2 <em>之前</em> 😖</div>
+        <div class="bub bad"><small>重複</small>同一封訊息到咗兩次 😵</div>
+        <div class="bub bad"><small>失蹤</small>#2 完全冇出現過 🕳️</div>
+      </div>
+      <p>如果你個 app 啲訊息一到就盲盲哋套用,你份價錢清單就會變成<strong>垃圾</strong>。呢個 project 就係嗰嚿叻嘢:三種情況都捱得過,仲要保持份清單完美。</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="n">4</span><span class="lang-en">How it works (the one trick)</span><span class="lang-zh">點運作(唯一嘅竅妙)</span></h2>
+    <div class="lang-en">
+      <p>Every update is <strong>numbered</strong>: 1, 2, 3, 4… And the program follows just <em>one rule</em>:</p>
+      <div class="callout blue"><strong>Only apply updates in exact number order. Never skip a number.</strong></div>
+      <p>Everything else is just what it does when a number is out of place:</p>
+      <table>
+        <tr>
+          <th><span class="lang-en">What happens</span></th>
+          <th><span class="lang-en">What the program does</span></th>
+        </tr>
+        <tr>
+          <td><strong>An update is too early</strong><br><span class="muted">it's #3, but you still need #2</span></td>
+          <td>Put it in a <strong>waiting room</strong> until #2 arrives. <span class="pill wait">Wait</span></td>
+        </tr>
+        <tr>
+          <td><strong>A duplicate arrives</strong><br><span class="muted">an update you already used</span></td>
+          <td>Throw the copy away. Using it twice would corrupt the list. <span class="pill drop">Drop</span></td>
+        </tr>
+        <tr>
+          <td><strong>An update is missing too long</strong><br><span class="muted">#2 never comes, waiting room fills up</span></td>
+          <td>Give up and ask the exchange for a fresh full copy. <span class="pill redo">Start over</span></td>
+        </tr>
+        <tr>
+          <td><strong>An update is next in line</strong><br><span class="muted">it's exactly the number you wanted</span></td>
+          <td>Apply it — then check the waiting room and apply anything now ready. <span class="pill keep">Apply</span></td>
+        </tr>
+      </table>
+    </div>
+    <div class="lang-zh">
+      <p>每個更新都有<strong>編號</strong>:1、2、3、4……而個程式淨係跟<em>一條規則</em>:</p>
+      <div class="callout blue"><strong>只可以按住編號嘅次序套用更新。永遠唔好跳號。</strong></div>
+      <p>其餘所有嘢,都只係當個編號唔啱位嗰陣佢做咩:</p>
+      <table>
+        <tr>
+          <th><span class="lang-zh">發生咩事</span></th>
+          <th><span class="lang-zh">個程式點做</span></th>
+        </tr>
+        <tr>
+          <td><strong>有個更新太早到</strong><br><span class="muted">佢係 #3,但你仲等緊 #2</span></td>
+          <td>擺佢入<strong>候診室</strong>,等 #2 到先。 <span class="pill wait">等</span></td>
+        </tr>
+        <tr>
+          <td><strong>有重複到</strong><br><span class="muted">一個你已經用過嘅更新</span></td>
+          <td>掉咗嗰個 copy。用兩次會搞壞份清單。 <span class="pill drop">掉</span></td>
+        </tr>
+        <tr>
+          <td><strong>有個更新失蹤太耐</strong><br><span class="muted">#2 一直唔嚟,候診室爆滿</span></td>
+          <td>放棄,叫交易所重新畀一份完整 copy。 <span class="pill redo">重嚟</span></td>
+        </tr>
+        <tr>
+          <td><strong>有個更新啱啱輪到佢</strong><br><span class="muted">佢正正係你想要嗰個號</span></td>
+          <td>套用佢 —— 然後望吓候診室,順手套埋而家輪到嘅。 <span class="pill keep">套用</span></td>
+        </tr>
+      </table>
+    </div>
+    <div class="callout green">
+      <div class="lang-en">That last row is the magic: one arriving update can unlock a whole pile of waiting ones at once — that's how a missing message "catches up" the instant the gap fills.</div>
+      <div class="lang-zh">最後嗰行就係精髓:一個到埗嘅更新,可以一次過解封成堆等緊嘅更新 —— 個失蹤嘅訊息一補返,就係咁瞬間「追返晒」。</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="n">5</span><span class="lang-en">Why two kinds of message?</span><span class="lang-zh">點解有兩種訊息?</span></h2>
+    <div class="lang-en">
+      <p>You can't send the <em>whole</em> price list on every tiny change (too big), and you can't send <em>only</em> changes (you'd never know where to start). So the exchange sends both:</p>
+      <ul>
+        <li><span class="term">Snapshot</span> — one full photo of the list to start from. <span class="muted">("Here's everything, right now.")</span></li>
+        <li><span class="term">Delta</span> — a small change after that. <span class="muted">("Just this one line changed.")</span></li>
+      </ul>
+      <p>So your list = <strong>one starting photo + all the little changes, applied in order</strong>. Like a shared document: you get the current version once, then a stream of edits.</p>
+    </div>
+    <div class="lang-zh">
+      <p>你唔可以每次有少少變動就 send <em>成份</em>價錢清單(太大),又唔可以淨係 send <em>變動</em>(咁你永遠唔知由邊度開始)。所以交易所兩樣都 send:</p>
+      <ul>
+        <li><span class="term">Snapshot(快照)</span> —— 一張完整嘅相,做起點。 <span class="muted">(「呢個就係而家全部。」)</span></li>
+        <li><span class="term">Delta(增量)</span> —— 之後嘅一個細細個改動。 <span class="muted">(「淨係呢一行變咗。」)</span></li>
+      </ul>
+      <p>所以你份清單 = <strong>一張起點相 + 之後所有細改動,按次序套用</strong>。好似一份共享文件:你攞一次當前版本,跟住收到一連串嘅編輯。</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="n">6</span><span class="lang-en">See it survive a mess</span><span class="lang-zh">睇佢點捱過一場混亂</span></h2>
+    <div class="lang-en">
+      <p>Say the updates arrive scrambled — <strong>#3 jumps ahead of #2, and #1 repeats.</strong> Watch what the program does:</p>
+      <table>
+        <tr><th>Arrives</th><th>Decision</th></tr>
+        <tr><td>snapshot</td><td>Set the starting photo. <span class="pill keep">Apply</span></td></tr>
+        <tr><td>#1</td><td>Next in line → use it. <span class="pill keep">Apply</span></td></tr>
+        <tr><td>#3</td><td>Too early (need #2 first) → waiting room. <span class="pill wait">Wait</span></td></tr>
+        <tr><td>#2</td><td>Next in line → use it. Then #3 is ready → use it too! <span class="pill keep">Apply ×2</span></td></tr>
+        <tr><td>#1 again</td><td>Already used → ignore. <span class="pill drop">Drop</span></td></tr>
+        <tr><td>#4, #5</td><td>In order → use them. <span class="pill keep">Apply</span></td></tr>
+      </table>
+      <p>The messages came in scrambled, doubled, and out of order — but the final list is <strong>exactly</strong> what the exchange meant it to be:</p>
+      <div class="ladder">
+        <div class="row ask"><span>SELL 103</span><span class="q">×5</span></div>
+        <div class="row ask"><span>SELL 102</span><span class="q">×6</span></div>
+        <span class="spread">— the gap (spread) —</span>
+        <div class="row bid"><span>BUY 100</span><span class="q">×8</span></div>
+        <div class="row bid"><span>BUY&nbsp; 98</span><span class="q">×4</span></div>
+      </div>
+    </div>
+    <div class="lang-zh">
+      <p>假設啲更新亂晒咁到 —— <strong>#3 爬咗喺 #2 前面,而 #1 重複咗。</strong>睇吓個程式點做:</p>
+      <table>
+        <tr><th>到咗</th><th>決定</th></tr>
+        <tr><td>snapshot</td><td>定好起點相。 <span class="pill keep">套用</span></td></tr>
+        <tr><td>#1</td><td>輪到佢 → 用。 <span class="pill keep">套用</span></td></tr>
+        <tr><td>#3</td><td>太早(要先有 #2)→ 候診室。 <span class="pill wait">等</span></td></tr>
+        <tr><td>#2</td><td>輪到佢 → 用。跟住 #3 又輪到喇 → 一齊用埋! <span class="pill keep">套用 ×2</span></td></tr>
+        <tr><td>#1 又嚟</td><td>用過喇 → 唔理。 <span class="pill drop">掉</span></td></tr>
+        <tr><td>#4、#5</td><td>順序到 → 用。 <span class="pill keep">套用</span></td></tr>
+      </table>
+      <p>啲訊息亂咗、重複咗、又顛倒咗 —— 但最後份清單同交易所原本想要嘅<strong>一模一樣</strong>:</p>
+      <div class="ladder">
+        <div class="row ask"><span>賣 103</span><span class="q">×5</span></div>
+        <div class="row ask"><span>賣 102</span><span class="q">×6</span></div>
+        <span class="spread">— 中間個罅(差價)—</span>
+        <div class="row bid"><span>買 100</span><span class="q">×8</span></div>
+        <div class="row bid"><span>買&nbsp; 98</span><span class="q">×4</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="n">7</span><span class="lang-en">Words you'll keep hearing</span><span class="lang-zh">你會不停聽到嘅字</span></h2>
+    <table>
+      <tr><th><span class="lang-en">Word</span><span class="lang-zh">字</span></th><th><span class="lang-en">Plain meaning</span><span class="lang-zh">白話意思</span></th></tr>
+      <tr><td><strong>Order book</strong></td><td><span class="lang-en">The live list of all buy and sell prices. This program keeps a copy of it.</span><span class="lang-zh">所有買賣價嘅即時清單。呢個程式維持住佢嘅一份 copy。</span></td></tr>
+      <tr><td><strong><span class="lang-en">Bid / Ask</span><span class="lang-zh">Bid / Ask</span></strong></td><td><span class="lang-en">Bid = the price someone will BUY at. Ask = the price someone will SELL at.</span><span class="lang-zh">Bid = 有人肯買嘅價。Ask = 有人肯賣嘅價。</span></td></tr>
+      <tr><td><strong>Spread</strong></td><td><span class="lang-en">The gap between the best buy price and the best sell price.</span><span class="lang-zh">最佳買價同最佳賣價之間嗰個罅。</span></td></tr>
+      <tr><td><strong>Snapshot</strong></td><td><span class="lang-en">A full photo of the list — the starting point.</span><span class="lang-zh">份清單嘅完整相 —— 起點。</span></td></tr>
+      <tr><td><strong>Delta</strong></td><td><span class="lang-en">One small change sent after the snapshot.</span><span class="lang-zh">Snapshot 之後 send 嘅一個細改動。</span></td></tr>
+      <tr><td><strong><span class="lang-en">Sequence number</span><span class="lang-zh">Sequence number</span></strong></td><td><span class="lang-en">The 1,2,3… number on each update so you can spot missing or repeated ones.</span><span class="lang-zh">每個更新上面嘅 1、2、3…… 號,等你睇得出有冇漏或者重複。</span></td></tr>
+      <tr><td><strong>Buffer</strong></td><td><span class="lang-en">The "waiting room" for updates that arrived too early.</span><span class="lang-zh">畀太早到嘅更新坐嘅「候診室」。</span></td></tr>
+      <tr><td><strong>Gap</strong></td><td><span class="lang-en">A missing update. The program waits, then asks for a fresh copy if it waits too long.</span><span class="lang-zh">一個失蹤咗嘅更新。個程式會等,等太耐就叫人重新畀份 copy。</span></td></tr>
+      <tr><td><strong>Resync</strong></td><td><span class="lang-en">"I'm lost — send me a fresh full copy so I can rebuild." The recovery move.</span><span class="lang-zh">「我亂咗 —— 重新畀份完整 copy 我砌過。」復原嘅做法。</span></td></tr>
+      <tr><td><strong>Feed handler</strong></td><td><span class="lang-en">The name for this whole program — the thing that handles the incoming stream.</span><span class="lang-zh">成個程式嘅名 —— 處理流入嘅訊息流嗰嚿嘢。</span></td></tr>
+      <tr><td><strong>Matching engine</strong></td><td><span class="lang-en">Its sibling: the exchange-side part that creates the updates this one receives.</span><span class="lang-zh">佢嘅兄弟:交易所嗰邊負責產生呢啲更新嘅部分。</span></td></tr>
+    </table>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="n">8</span><span class="lang-en">This is real — Polymarket works like this</span><span class="lang-zh">呢個係真嘅 —— Polymarket 就係咁運作</span></h2>
+    <div class="lang-en">
+      <p>This isn't just a school exercise. Real platforms you can use <em>today</em> work exactly this way. Take <span class="term">Polymarket</span> (the prediction market): it streams its order book over a <strong>WebSocket</strong>, and the messages map onto this project almost one-to-one:</p>
+      <table>
+        <tr><th>This project</th><th>Polymarket</th></tr>
+        <tr><td>Snapshot (full photo)</td><td>a <code>book</code> message</td></tr>
+        <tr><td>Delta (small change)</td><td>a <code>price_change</code> message</td></tr>
+        <tr><td>Sequence number (1,2,3…)</td><td>a <code>hash</code> (a fingerprint of the book)</td></tr>
+        <tr><td>Resync (ask for a fresh copy)</td><td>re-fetch the <code>book</code></td></tr>
+      </table>
+      <p>The only real difference: to catch a missing or wrong update, this project compares <strong>sequence numbers</strong>, while Polymarket compares a <strong>hash</strong> — you fingerprint your own book and check it against the message. Different label, <strong>same job</strong>: spot when your copy has drifted, then ask for a fresh snapshot. (Binance and Coinbase do the same with their own field names.)</p>
+      <div class="callout blue">
+        <strong>Pipe vs brain.</strong> The <strong>WebSocket is the pipe</strong> — how the messages arrive. <strong>This program is the brain</strong> — what to do with each one (apply / wait / drop / resync). A real bot bolts them together: the WebSocket receives the JSON, you turn it into this project's messages, and feed it in. This project has no WebSocket on purpose, so the brain stays simple and testable.
+      </div>
+      <div class="callout">
+        <strong>Two different jobs — don't mix them up.</strong> <em>Watching</em> the book (keeping a correct copy — <strong>this project</strong>) is not the same as <em>matching</em> orders (deciding who trades with whom when someone places an order — that runs on the exchange's side). On Polymarket you <em>watch</em> via this kind of feed, and <em>send</em> your own orders through their separate API.
+      </div>
+    </div>
+    <div class="lang-zh">
+      <p>呢個唔淨係課堂練習。你<em>而家</em>就用得到嘅真實平台,就係咁運作。攞 <span class="term">Polymarket</span>(預測市場)做例:佢用一條 <strong>WebSocket</strong> 將個 order book 串流出嚟,啲訊息同呢個 project 幾乎一對一咁對應:</p>
+      <table>
+        <tr><th>呢個 project</th><th>Polymarket</th></tr>
+        <tr><td>Snapshot(完整相)</td><td>一個 <code>book</code> 訊息</td></tr>
+        <tr><td>Delta(細改動)</td><td>一個 <code>price_change</code> 訊息</td></tr>
+        <tr><td>Sequence number(1、2、3…)</td><td>一個 <code>hash</code>(個 book 嘅指紋)</td></tr>
+        <tr><td>Resync(攞返份新 copy)</td><td>重新攞個 <code>book</code></td></tr>
+      </table>
+      <p>唯一真正嘅分別:要捉到漏咗或者錯咗嘅更新,呢個 project 係比較 <strong>sequence number</strong>,而 Polymarket 係比較一個 <strong>hash</strong> —— 你幫自己份 book 整個指紋,再同訊息嗰個對。標籤唔同,但<strong>做同一件事</strong>:睇得出你份 copy 走咗樣,然後攞返份新 snapshot。(Binance、Coinbase 都係咁做,淨係欄位名唔同。)</p>
+      <div class="callout blue">
+        <strong>水喉 vs 大腦。</strong><strong>WebSocket 係水喉</strong> —— 啲訊息點樣到。<strong>呢個程式係大腦</strong> —— 每封點處理(套用 / 等 / 掉 / resync)。真實嘅 bot 會將兩樣駁埋:WebSocket 收 JSON,你將佢變成呢個 project 嘅訊息,再餵入去。呢個 project 特登冇 WebSocket,等個大腦保持簡單、易 test。
+      </div>
+      <div class="callout">
+        <strong>兩件唔同嘅工作 —— 唔好撈亂。</strong><em>睇</em>個 book(維持一份正確 copy —— <strong>呢個 project</strong>),同<em>撮合</em>訂單(有人落單時決定邊個同邊個成交 —— 喺交易所嗰邊行)係兩回事。喺 Polymarket,你用呢類 feed 去<em>睇</em>,再經佢另一個 API <em>send</em> 你自己嘅單。
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="n">9</span><span class="lang-en">What to do next</span><span class="lang-zh">跟住做咩</span></h2>
+    <div class="lang-en">
+      <p>You now understand the whole project. Seriously — that one rule (apply in number order) is the entire idea. When you're ready to poke at the code:</p>
+      <ul>
+        <li>Open <code>internal/feed/feed_test.go</code> — each test is just one of the three problems above, written out as a tiny example. It's the gentlest way into the code.</li>
+        <li>Run it and watch it work:
+          <pre>go test ./...        <span class="muted"># check everything passes</span>
+go run ./cmd/demo    <span class="muted"># watch the messy stream rebuild perfectly</span></pre>
+        </li>
+      </ul>
+      <p class="muted">No pressure. Re-read this page anytime. The fancy version with code details is in <code>feed-explained.html</code> — but only when you <em>want</em> it.</p>
+    </div>
+    <div class="lang-zh">
+      <p>你而家已經明晒成個 project。講真 —— 嗰一條規則(按號次序套用)就係全部諗法。等你準備好掂吓 code:</p>
+      <ul>
+        <li>打開 <code>internal/feed/feed_test.go</code> —— 每個 test 就係上面三個問題之一,寫成一個迷你例子。係入 code 最溫柔嘅方法。</li>
+        <li>行佢、睇佢做嘢:
+          <pre>go test ./...        <span class="muted"># 睇吓係咪全部 pass</span>
+go run ./cmd/demo    <span class="muted"># 睇住亂晒嘅訊息流完美砌返出嚟</span></pre>
+        </li>
+      </ul>
+      <p class="muted">唔使有壓力。隨時返嚟重睇呢頁。有 code 細節嘅高階版本喺 <code>feed-explained.html</code> —— 但等你<em>想</em>睇嗰陣先睇。</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><span class="lang-en">market-data-feed · the friendly intro · toggle 廣東話 / English at the top</span><span class="lang-zh">market-data-feed · 友善入門版 · 上面可切換 廣東話 / English</span></p>
+  </footer>
+</div>
+
+<script>
+  function setLang(l){
+    document.body.classList.toggle('show-zh', l === 'zh');
+    document.getElementById('btn-en').classList.toggle('active', l === 'en');
+    document.getElementById('btn-zh').classList.toggle('active', l === 'zh');
+    try{ localStorage.setItem('feed-lang', l); }catch(e){}
+  }
+  try{
+    var saved = localStorage.getItem('feed-lang');
+    if(saved) setLang(saved);
+  }catch(e){}
+</script>
+</body>
+</html>
